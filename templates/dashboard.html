@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ISLA Analytics</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+
+    <div class="container" style="flex-direction: column; gap: 20px;">
+        
+        <div style="display: flex; justify-content: space-between; align-items: center; padding: 0 20px;">
+            <h1>📊 Performance Analytics</h1>
+            <a href="/" style="color: #3b82f6; text-decoration: none; font-weight: bold; font-size: 1.2rem;">⬅ Back to Quiz</a>
+        </div>
+
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px; height: 100%;">
+            
+            <div class="sidebar" style="width: auto; align-items: stretch;">
+                <h3 style="text-align: center;">🚨 Weak Areas (Topics to Focus)</h3>
+                <div style="height: 300px; display: flex; justify-content: center;">
+                    <canvas id="weakAreasChart"></canvas>
+                </div>
+            </div>
+
+            <div class="sidebar" style="width: auto; align-items: stretch;">
+                <h3 style="text-align: center;">📅 Study Consistency</h3>
+                <div style="height: 300px;">
+                    <canvas id="activityChart"></canvas>
+                </div>
+            </div>
+            
+        </div>
+    </div>
+
+    <script>
+        async function loadCharts() {
+            const res = await fetch("/api/user/analytics");
+            const data = await res.json();
+
+            // 1. Weak Areas Chart (Pie)
+            const ctx1 = document.getElementById('weakAreasChart').getContext('2d');
+            new Chart(ctx1, {
+                type: 'doughnut',
+                data: {
+                    labels: Object.keys(data.weak_areas),
+                    datasets: [{
+                        label: 'Mistakes',
+                        data: Object.values(data.weak_areas),
+                        backgroundColor: ['#ef4444', '#f59e0b', '#3b82f6', '#10b981'],
+                        borderWidth: 0
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: { legend: { position: 'bottom', labels: { color: 'white' } } }
+                }
+            });
+
+            // 2. Activity Chart (Line)
+            const ctx2 = document.getElementById('activityChart').getContext('2d');
+            new Chart(ctx2, {
+                type: 'line',
+                data: {
+                    labels: Object.keys(data.activity),
+                    datasets: [{
+                        label: 'Questions Answered',
+                        data: Object.values(data.activity),
+                        borderColor: '#3b82f6',
+                        backgroundColor: 'rgba(59, 130, 246, 0.2)',
+                        tension: 0.4,
+                        fill: true
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    scales: {
+                        y: { ticks: { color: 'white' }, grid: { color: '#334155' } },
+                        x: { ticks: { color: 'white' }, grid: { display: false } }
+                    },
+                    plugins: { legend: { display: false } }
+                }
+            });
+        }
+
+        loadCharts();
+    </script>
+</body>
+</html>

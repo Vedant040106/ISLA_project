@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ISLA - Learning Workspace</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism-tomorrow.min.css" rel="stylesheet" />
+</head>
+<body>
+
+    <div class="container">
+        <div class="sidebar">
+            <div class="profile-header">
+                <div class="avatar-circle">S</div>
+                <div>
+                    <div style="font-weight: bold; font-size: 1.1rem;">Student</div>
+                    <div style="font-size: 0.8rem; color: #a0a0a0;">Active Session</div>
+                </div>
+            </div>
+
+            <div class="info-label">Live Sentiment Analysis</div>
+            <div class="status-card">
+                <div class="mood-indicator">
+                    <div id="mood-dot" class="mood-dot"></div>
+                    <span id="mood-text">Calm / Neutral</span>
+                </div>
+                <div style="font-size: 0.75rem; color: #888; margin-top: 5px;">
+                    AI detects your tone.
+                </div>
+            </div>
+
+            <div class="info-label">Session Stats</div>
+            <div class="status-card">
+                <strong>Current Topic</strong>
+                <div id="current-topic-display" style="color: var(--accent);">Python</div>
+            </div>
+            
+            <div class="status-card">
+                <a href="/dashboard" style="color: var(--text); text-decoration: none; display: flex; align-items: center; gap: 10px;">
+                    📊 Open Analytics
+                </a>
+            </div>
+
+            <div class="status-card">
+                <a id="exam-link" href="/exam?topic=Python" style="color: #cf6679; text-decoration: none; display: flex; align-items: center; gap: 10px; font-weight: bold;">
+                    ⏱️ Take Mock Exam
+                </a>
+            </div>
+        </div>
+
+        <div class="chat-interface">
+            <div class="chat-window" id="chat-window">
+                <div class="message bot">
+                    System Online. <br>
+                    Ready to assist with quizzes, flashcards, or code debugging.
+                </div>
+            </div>
+            
+            <div class="input-area">
+                <input type="text" id="user-input" placeholder="Type 'Show me Python code for...' or 'Explain this math...'" autocomplete="off">
+                <button id="send-btn">Send</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-python.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-java.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-javascript.min.js"></script>
+
+    <script>
+        window.MathJax = {
+            tex: { inlineMath: [['$', '$'], ['\\(', '\\)']] },
+            svg: { fontCache: 'global' }
+        };
+    </script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+</html>

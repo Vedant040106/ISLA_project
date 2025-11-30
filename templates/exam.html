@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ISLA Exam Mode</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <style>
+        /* Specific Styles for Exam Mode */
+        .timer-bar {
+            position: fixed;
+            top: 0; left: 0; width: 100%;
+            background: #b00020; /* Red for urgency */
+            color: white;
+            text-align: center;
+            padding: 10px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            z-index: 100;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.5);
+        }
+        .exam-container {
+            margin-top: 80px; /* Space for timer */
+            max-width: 800px;
+            margin-left: auto;
+            margin-right: auto;
+            padding: 20px;
+        }
+        .question-box {
+            background: #1e1e1e;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            border: 1px solid #333;
+        }
+        .radio-option {
+            display: block;
+            padding: 15px;
+            margin: 10px 0;
+            background: #2c2c2c;
+            border-radius: 5px;
+            cursor: pointer;
+            border: 1px solid #444;
+            transition: 0.2s;
+        }
+        .radio-option:hover { background: #3c3c3c; }
+        input[type="radio"] { margin-right: 10px; transform: scale(1.2); }
+        input[type="radio"]:checked + span { color: var(--success); font-weight: bold; }
+        
+        .submit-btn {
+            width: 100%;
+            padding: 15px;
+            background: var(--success);
+            border: none;
+            font-size: 1.1rem;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 20px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="timer-bar">
+        ⏱️ Time Remaining: <span id="time-display">10:00</span>
+    </div>
+
+    <div class="exam-container" id="exam-content">
+        <h2 style="text-align: center;">🚀 Generating Exam Paper...</h2>
+        <p style="text-align: center; color: #888;">Please wait while the AI prepares your questions.</p>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/exam.js') }}"></script>
+</body>
+</html>

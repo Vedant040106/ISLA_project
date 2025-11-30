@@ -1,0 +1,283 @@
+/* =========================================
+   1. GLOBAL VARIABLES & RESET
+   ========================================= */
+:root {
+    /* Color Palette - Professional Dark Mode */
+    --bg-color: #121212;         /* Deep Black-Grey Background */
+    --sidebar-bg: #1e1e1e;       /* Slightly Lighter Grey for Panels */
+    --chat-bg: #1e1e1e;
+    
+    /* Brand Colors */
+    --accent: #bb86fc;           /* Muted Purple (Primary Action) */
+    --success: #03dac6;          /* Teal (Success/Positive) */
+    --error: #cf6679;            /* Muted Red (Error/Negative) */
+    
+    /* Text Colors */
+    --text: #e0e0e0;             /* Primary Text */
+    --text-muted: #a0a0a0;       /* Secondary Text */
+    
+    /* Chat Bubble Colors */
+    --user-msg: #3700b3;         /* Dark Indigo (User) */
+    --bot-msg: #2c2c2c;          /* Dark Grey (AI) */
+}
+
+body {
+    font-family: 'Roboto', 'Segoe UI', sans-serif;
+    background-color: var(--bg-color);
+    color: var(--text);
+    margin: 0;
+    display: flex;
+    justify-content: center;
+    height: 100vh;
+}
+
+/* =========================================
+   2. LAYOUT STRUCTURE
+   ========================================= */
+.container {
+    display: flex;
+    width: 95%;
+    max-width: 1400px;
+    height: 95vh;
+    margin-top: 2.5vh;
+    gap: 15px;
+}
+
+/* --- Left Sidebar (Profile & Stats) --- */
+.sidebar {
+    width: 280px;
+    background-color: var(--sidebar-bg);
+    padding: 25px;
+    border-radius: 8px; /* Sharper corners for a professional tool look */
+    display: flex;
+    flex-direction: column;
+    border: 1px solid #333;
+}
+
+/* --- Right Panel (Chat Interface) --- */
+.chat-interface {
+    flex: 1;
+    background-color: var(--chat-bg);
+    border-radius: 8px;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    border: 1px solid #333;
+}
+
+/* =========================================
+   3. SIDEBAR COMPONENTS
+   ========================================= */
+.profile-header {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    margin-bottom: 30px;
+    padding-bottom: 20px;
+    border-bottom: 1px solid #333;
+}
+
+.avatar-circle {
+    width: 50px;
+    height: 50px;
+    background-color: var(--accent);
+    color: #121212;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: bold;
+    font-size: 1.2rem;
+}
+
+.info-label {
+    font-size: 0.85rem;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-top: 20px;
+    margin-bottom: 10px;
+}
+
+.status-card {
+    background: #252525;
+    padding: 15px;
+    border-radius: 6px;
+    margin-bottom: 10px;
+    border-left: 3px solid var(--accent);
+}
+
+/* --- Emotion Tracker Indicators --- */
+.mood-indicator {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 1.1rem;
+    font-weight: 500;
+}
+
+.mood-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background-color: gray; /* Default state */
+    box-shadow: 0 0 8px gray;
+    transition: background-color 0.3s, box-shadow 0.3s;
+}
+
+/* =========================================
+   4. CHAT COMPONENTS
+   ========================================= */
+.chat-window {
+    flex: 1;
+    padding: 30px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+}
+
+.message {
+    max-width: 75%;
+    padding: 15px 20px;
+    border-radius: 6px;
+    line-height: 1.6;
+    font-size: 0.95rem;
+}
+
+/* Bot Messages have a colored accent border */
+.bot { 
+    background-color: var(--bot-msg); 
+    align-self: flex-start; 
+    border-left: 3px solid var(--accent); 
+}
+
+/* User Messages are solid blocks */
+.user { 
+    background-color: var(--user-msg); 
+    align-self: flex-end; 
+    color: white; 
+}
+
+/* Input Area at the bottom */
+.input-area {
+    padding: 20px;
+    background-color: #252525;
+    border-top: 1px solid #333;
+    display: flex;
+    gap: 15px;
+}
+
+input {
+    flex: 1;
+    padding: 15px;
+    background-color: #121212;
+    border: 1px solid #333;
+    color: white;
+    font-family: inherit;
+    border-radius: 4px;
+}
+
+input:focus { 
+    outline: 1px solid var(--accent); 
+}
+
+button {
+    padding: 0 30px;
+    background-color: var(--accent);
+    color: #121212;
+    border: none;
+    border-radius: 4px;
+    font-weight: bold;
+    cursor: pointer;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    transition: opacity 0.2s;
+}
+
+button:hover { 
+    opacity: 0.9; 
+}
+
+/* =========================================
+   5. INTERACTIVE ELEMENTS (Quiz & Flashcards)
+   ========================================= */
+
+/* --- Quiz Cards --- */
+.quiz-card { 
+    background: #252525; 
+    border-left: 3px solid var(--success); 
+}
+
+.option-btn {
+    width: 100%;
+    padding: 12px;
+    margin: 5px 0;
+    background: #1e1e1e;
+    border: 1px solid #333;
+    color: var(--text);
+    text-align: left;
+    cursor: pointer;
+    transition: background 0.2s;
+}
+
+.option-btn:hover { 
+    background: #333; 
+}
+
+/* --- Flashcards (3D Flip Animation) --- */
+.flashcard-container { 
+    display: flex; 
+    gap: 15px; 
+    overflow-x: auto; 
+    padding: 10px 0; 
+}
+
+.flashcard { 
+    width: 220px; 
+    height: 150px; 
+    perspective: 1000px; /* Essential for 3D effect */
+    cursor: pointer; 
+    flex-shrink: 0; 
+}
+
+.flashcard-inner { 
+    position: relative; 
+    width: 100%; 
+    height: 100%; 
+    text-align: center; 
+    transition: transform 0.6s; 
+    transform-style: preserve-3d; 
+}
+
+/* Flip State (Toggled by JS) */
+.flashcard.flipped .flashcard-inner { 
+    transform: rotateY(180deg); 
+}
+
+/* Front & Back Faces */
+.flashcard-front, .flashcard-back { 
+    position: absolute; 
+    width: 100%; 
+    height: 100%; 
+    -webkit-backface-visibility: hidden; /* Safari */
+    backface-visibility: hidden; 
+    display: flex; 
+    align-items: center; 
+    justify-content: center; 
+    padding: 15px; 
+    border-radius: 6px; 
+    font-weight: 500; 
+    border: 1px solid #333; 
+}
+
+.flashcard-front { 
+    background-color: #2c2c2c; 
+    color: var(--text); 
+}
+
+.flashcard-back { 
+    background-color: var(--success); 
+    color: #121212; 
+    transform: rotateY(180deg); 
+}
