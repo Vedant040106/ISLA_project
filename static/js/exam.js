@@ -131,14 +131,33 @@ document.addEventListener("DOMContentLoaded", () => {
         let percentage = (result.score / result.total) * 100;
         let color = percentage >= 70 ? "#03dac6" : "#cf6679"; // Teal for Pass, Red for Fail
         
-        container.innerHTML = `
-            <div class="question-box" style="text-align:center; border-color: ${color};">
-                <h1 style="font-size:3rem; color:${color};">${Math.round(percentage)}%</h1>
-                <h3>You scored ${result.score} out of ${result.total}</h3>
-                <p>Results have been saved to your analytics.</p>
-                <br>
-                <a href="/" style="background:#3b82f6; padding:10px 20px; color:white; text-decoration:none; border-radius:5px;">🏠 Return Home</a>
+        let html = `
+            <div class="question-box" style="text-align:center; border-left: 5px solid ${color};">
+                <h1 style="font-size:4rem; color:${color}; margin-top: 10px; margin-bottom: 5px;">${Math.round(percentage)}%</h1>
+                <h3 style="margin-top: 0; margin-bottom: 15px;">You scored ${result.score} out of ${result.total}</h3>
+                <p style="color: #a0a0a0; margin-bottom: 25px;">Results have been saved to your analytics.</p>
+                
+                <a href="/" style="background:#bb86fc; padding:12px 30px; color:#121212; font-weight:bold; text-decoration:none; border-radius:30px; display:inline-block; transition:transform 0.2s; box-shadow: 0 4px 10px rgba(187, 134, 252, 0.3);">🏠 Return Home</a>
             </div>
+            
+            <h3 style="margin-top: 40px; margin-bottom: 20px; border-bottom: 1px solid #333; padding-bottom: 10px;">Exam Evaluation Breakdown</h3>
         `;
+        
+        // Render detailed feedback for every question
+        if (result.details) {
+            result.details.forEach((d, i) => {
+                let boxColor = d.is_correct ? "#03dac6" : "#cf6679";
+                let icon = d.is_correct ? "✅" : "❌";
+                
+                html += `
+                <div class="question-box" style="border-left: 5px solid ${boxColor}; margin-bottom: 15px; background: rgba(30, 30, 30, 0.9);">
+                    <p style="margin-bottom:12px; font-size:1.05rem;"><strong>Q${i + 1}:</strong> ${d.question}</p>
+                    <p style="margin-bottom:6px;">${icon} <span style="color:#a0a0a0;">Your Answer:</span> <strong>${d.user}</strong></p>
+                    ${!d.is_correct ? `<p>🎯 <span style="color:#a0a0a0;">Correct Answer:</span> <strong style="color:#03dac6;">${d.correct}</strong></p>` : ""}
+                </div>`;
+            });
+        }
+
+        container.innerHTML = html;
     }
 });

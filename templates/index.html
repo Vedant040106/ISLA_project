@@ -23,7 +23,7 @@
             <div class="info-label">Live Sentiment Analysis</div>
             <div class="status-card">
                 <div class="mood-indicator">
-                    <div id="mood-dot" class="mood-dot"></div>
+                    <div id="mood-dot" class="mood-dot pulse-active"></div>
                     <span id="mood-text">Calm / Neutral</span>
                 </div>
                 <div style="font-size: 0.75rem; color: #888; margin-top: 5px;">
@@ -59,8 +59,10 @@
             </div>
             
             <div class="input-area">
-                <input type="text" id="user-input" placeholder="Type 'Show me Python code for...' or 'Explain this math...'" autocomplete="off">
-                <button id="send-btn">Send</button>
+                <div class="input-wrapper">
+                    <input type="text" id="user-input" placeholder="Message ISLA..." autocomplete="off">
+                    <button id="send-btn">Send</button>
+                </div>
             </div>
         </div>
     </div>

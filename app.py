@@ -1,3 +1,6 @@
+from dotenv import load_dotenv
+load_dotenv(override=True)  # Load .env file with override to ensure new keys apply
+
 from flask import Flask, render_template, request, jsonify
 from flask_cors import CORS
 
@@ -62,6 +65,22 @@ def analytics():
     data = get_analytics_data(user_id=1)
     return jsonify(data)
 
+@app.route('/api/sentiment', methods=['POST'])
+def sentiment():
+    """
+    Dedicated lightweight endpoint for live-typing emotion detection.
+    Uses TextBlob to avoid hitting the LLM API limit.
+    """
+    data = request.json
+    text = data.get('text', '')
+    
+    # Initialize EmotionAgent locally to analyze the text
+    from agents.emotion_agent import EmotionAgent
+    emotion_agent = EmotionAgent()
+    result = emotion_agent.analyze_sentiment(text)
+    
+    return jsonify({"mood": result["mood"]})
+
 # --- EXAM MODE API ---
 
 @app.route('/api/exam/generate', methods=['POST'])
@@ -86,14 +105,21 @@ def submit_exam():
     answers = data.get('answers', [])
     score = 0
     total = len(answers)
+    details = []
     
     # Open DB connection for batch logging
     conn = get_db_connection()
     
     for item in answers:
-        # Simple string comparison for grading
         is_correct = item['user'] == item['correct']
         if is_correct: score += 1
+        
+        details.append({
+            "question": item['q'],
+            "user": item['user'],
+            "correct": item['correct'],
+            "is_correct": is_correct
+        })
         
         # Log every question to history so the Analytics Dashboard stays accurate
         conn.execute('''
@@ -107,7 +133,7 @@ def submit_exam():
     conn.commit()
     conn.close()
     
-    return jsonify({"score": score, "total": total})
+    return jsonify({"score": score, "total": total, "details": details})
 
 if __name__ == '__main__':
     # Start the server in Debug mode for easier testing

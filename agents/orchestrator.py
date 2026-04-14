@@ -93,7 +93,7 @@ class Orchestrator:
             correct_data = self.quiz_agent.get_correct_answer(None)
             
             # Delegate grading to Evaluation Agent
-            result = self.evaluation_agent.evaluate(user_answer, correct_data)
+            result = self.evaluation_agent.evaluate(user_answer, correct_data, self.llm_service)
             
             # PERSISTENCE: Log detailed attempt to SQLite for Analytics
             log_quiz_attempt(

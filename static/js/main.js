@@ -10,6 +10,9 @@ document.addEventListener("DOMContentLoaded", () => {
     const sendBtn = document.getElementById("send-btn");
 
     // --- Initialization ---
+    window.activeQuestionId = null;
+    window.isProcessing = false;
+    
     // Show topic selection buttons immediately on load to guide the user.
     setTimeout(showTopicSelector, 500); 
 
@@ -19,6 +22,38 @@ document.addEventListener("DOMContentLoaded", () => {
     });
 
     sendBtn.addEventListener("click", () => sendMessage());
+
+    // --- Live Typing Emotion Detection (Debounced) ---
+    let typingTimer;
+    userInput.addEventListener("input", () => {
+        clearTimeout(typingTimer);
+        const text = userInput.value.trim();
+        
+        // Wait 500ms after user stops typing to analyze sentiment
+        if (text.length > 0) {
+            typingTimer = setTimeout(() => analyzeLiveTyping(text), 500);
+        } else {
+            // Reset if empty
+            updateMoodTracker("neutral");
+        }
+    });
+
+    /**
+     * Sends the current draft text to the backend for fast sentiment analysis.
+     */
+    async function analyzeLiveTyping(text) {
+        try {
+            const response = await fetch("/api/sentiment", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ text: text })
+            });
+            const data = await response.json();
+            updateMoodTracker(data.mood);
+        } catch (e) {
+            console.error("Live typing analysis failed", e);
+        }
+    }
 
     /* ==========================================================================
        CORE LOGIC
@@ -30,6 +65,8 @@ document.addEventListener("DOMContentLoaded", () => {
      * @param {string|null} overrideIntent - Specific intent for the Orchestrator (optional)
      */
     window.sendMessage = async function(overrideText = null, overrideIntent = null) {
+        if (window.isProcessing) return; // Prevent spamming
+        
         const text = overrideText || userInput.value.trim();
         if (!text && !overrideText) return;
 
@@ -38,26 +75,51 @@ document.addEventListener("DOMContentLoaded", () => {
             appendMessage("user", text);
             userInput.value = "";
         }
+        
+        // Lock UI
+        window.isProcessing = true;
+        sendBtn.disabled = true;
+        sendBtn.style.opacity = "0.5";
+        userInput.disabled = true;
 
-        // --- Intent Detection ---
-        // Simple client-side heuristics to help the backend routing.
+        // --- Intent Detection & State Routing ---
         let intent = overrideIntent || "chat";
-        if (text.toLowerCase().includes("quiz")) intent = "start_quiz";
-        if (text.toLowerCase().includes("flashcard")) intent = "flashcards";
-        if (text.toLowerCase().includes("study") || text.toLowerCase().includes("recommend")) intent = "recommendation";
+        let requestBody = { message: text, intent: intent };
+        
+        // If a quiz question is pending, intercept the user's chat text as their answer
+        if (window.activeQuestionId && !overrideIntent) {
+            requestBody.intent = "submit_answer";
+            requestBody.answer = text;
+            requestBody.question_id = window.activeQuestionId;
+            
+            // Immediately clear state so normal chat resumes after answering
+            window.activeQuestionId = null; 
+        } else {
+            // Simple client-side heuristics for normal chat
+            if (text.toLowerCase().includes("quiz")) requestBody.intent = "start_quiz";
+            if (text.toLowerCase().includes("flashcard")) requestBody.intent = "flashcards";
+            if (text.toLowerCase().includes("study") || text.toLowerCase().includes("recommend")) requestBody.intent = "recommendation";
+        }
 
         try {
             // API CALL
             const response = await fetch("/api/chat", {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ message: text, intent: intent })
+                body: JSON.stringify(requestBody)
             });
             const data = await response.json();
             handleResponse(data);
         } catch (error) {
             console.error("Error:", error);
             appendMessage("bot", "⚠️ Connection Error. Is the backend running?");
+        } finally {
+            // Unlock UI
+            window.isProcessing = false;
+            sendBtn.disabled = false;
+            sendBtn.style.opacity = "1";
+            userInput.disabled = false;
+            userInput.focus();
         }
     }
 
@@ -134,22 +196,25 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     /**
-     * Renders a Quiz Card with options.
+     * Renders an Open-Ended Quiz Question.
      */
     function renderQuiz(data) {
         const div = document.createElement("div");
         div.classList.add("message", "bot", "quiz-card");
         
-        let html = `<strong>📝 Quiz: ${data.topic}</strong><br><small>${data.difficulty}</small><br><br>${data.question}<br><br>`;
+        // Notify the app state that the next typed text is a quiz answer
+        window.activeQuestionId = data.question_id;
         
-        data.options.forEach(opt => {
-            // FIX: Use 'this.innerText' to safely handle quotes in code answers (e.g., "print('hello')")
-            html += `<button class="option-btn" onclick="submitAnswer('${data.question_id}', this.innerText)">${opt}</button>`;
-        });
+        // Format the UI for open-ended question
+        let html = `<strong>📝 Quiz: ${data.topic}</strong><br><small>${data.difficulty}</small><br><br>${data.question}<br><br>`;
+        html += `<em style="color:var(--accent); font-size:0.85em;">(Type your answer directly into the chat box below and press Send)</em>`;
 
         div.innerHTML = html;
         chatWindow.appendChild(div);
         chatWindow.scrollTop = chatWindow.scrollHeight;
+        
+        // Auto-focus input box for convenience
+        document.getElementById("user-input").focus();
     }
 
     /**
@@ -248,7 +313,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
         let html = "";
         actions.forEach(act => {
-            html += `<button onclick="sendMessage('${act.cmd}')" style="background:${act.color}; padding:8px 12px; border:none; border-radius:15px; color:white; font-size:0.75rem; cursor:pointer; opacity:0.9;">${act.text}</button>`;
+            html += `<button class="topic-chip" onclick="sendMessage('${act.cmd}')" style="border-color:${act.color}; color:${act.color}; margin-right:10px;">${act.text}</button>`;
         });
 
         div.innerHTML = html;
@@ -335,10 +400,10 @@ document.addEventListener("DOMContentLoaded", () => {
         
         const topics = ["Python", "Java", "Web Development", "Data Structures", "Machine Learning", "C++"];
         
-        let html = `<strong>🎓 Select a Topic to Start:</strong><br><div style="display:grid; grid-template-columns: 1fr 1fr; gap:10px; margin-top:10px;">`;
+        let html = `<strong>🎓 Select a Topic to Start:</strong><br><div style="display:flex; flex-wrap:wrap; gap:10px; margin-top:15px;">`;
         
         topics.forEach(topic => {
-            html += `<button onclick="setTopic('${topic}')" style="padding:10px; background:#3700b3; border:none; border-radius:4px; color:white; cursor:pointer; font-weight:bold;">${topic}</button>`;
+            html += `<button class="topic-chip" onclick="setTopic('${topic}')">${topic}</button>`;
         });
         html += `</div>`;
         
@@ -355,6 +420,11 @@ document.addEventListener("DOMContentLoaded", () => {
         const text = document.getElementById("mood-text");
         
         if (!dot || !text) return;
+        
+        // Ensure pulse animation is active
+        if (!dot.classList.contains("pulse-active")) {
+            dot.classList.add("pulse-active");
+        }
 
         if (mood === "positive") {
             dot.style.backgroundColor = "#03dac6";

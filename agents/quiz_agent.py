@@ -49,7 +49,6 @@ class QuizAgent:
             "type": "quiz_question",
             "question_id": q_data["id"],
             "question": q_data["question"],
-            "options": q_data["options"],
             "topic": q_data["topic"],
             "difficulty": difficulty
         }

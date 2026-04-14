@@ -1,4 +1,27 @@
+# Environments and Secrets
 venv/
-__pycache__/
-*.pyc
+env/
 .env
+
+# Python Exclusions
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+
+# Database
+*.db
+*.sqlite3
+
+# IDE / Editor
+.vscode/
+.idea/
+
+# OS specific
+.DS_Store
+Thumbs.db
+
+# Developer Scripts
+debug_key.py
+check_models.py
+check_models_script.py
